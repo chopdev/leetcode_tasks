@@ -30,13 +30,41 @@ class Solution {
     record WeightedEdge(int dest, int time) {}
     record State(int node, int distance) {} // distance to the current node state
 
+    /**
+     * Dijkstra
+     *
+     * Use:
+     * - Weighted graph
+     * - Shortest path
+     * - All edge weights >= 0
+     *
+     * State:
+     * dist[node] = best distance found
+     *
+     * Min-heap: (node, distance)
+     *
+     * Process:
+     * 1. Pop smallest distance.
+     * 2. Skip stale heap entries.
+     * 3. Relax outgoing edges:
+     *    newDist = dist[curr] + weight
+     * 4. If newDist < dist[next] (or next is undiscovered):
+     *    update + push into heap.
+     *
+     * Important:
+     * PriorityQueue has no decrease-key: push a new state,
+     * then skip old/stale states later.
+     *
+     * Time: O((V + E) log V)
+     * Space: O(V + E)
+     */
     public int networkDelayTime(int[][] times, int n, int k) {
         List<List<WeightedEdge>> graph = new ArrayList<>();
         for (int i = 0; i < n + 1; i++) graph.add(new ArrayList<>());
         for (int[] tuple : times) graph.get(tuple[0]).add(new WeightedEdge(tuple[1], tuple[2]));
 
         PriorityQueue<State> pq = new PriorityQueue<>((a, b) -> Integer.compare(a.distance, b.distance));
-        int[] dist = new int[n + 1];
+        int[] dist = new int[n + 1]; // shortest distance discovered so far from k to v
         Arrays.fill(dist, -1);
 
         dist[k] = 0;
