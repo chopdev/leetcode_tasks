@@ -1,8 +1,6 @@
-import java.util.*;
-
 /**
- https://leetcode.com/problems/network-delay-time/description/
  743. Network Delay Time
+ https://leetcode.com/problems/network-delay-time/description/
 
  There are N network nodes, labelled 1 to N.
 
@@ -20,7 +18,54 @@ import java.util.*;
  SOLUTIONS
  https://leetcode.com/problems/network-delay-time/solution/
  */
-public class Solution {
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.PriorityQueue;
+
+class Solution {
+
+    // Named WeightedEdge to avoid shadowing the older implementation's Edge class.
+    record WeightedEdge(int dest, int time) {}
+    record State(int node, int distance) {} // distance to the current node state
+
+    public int networkDelayTime(int[][] times, int n, int k) {
+        List<List<WeightedEdge>> graph = new ArrayList<>();
+        for (int i = 0; i < n + 1; i++) graph.add(new ArrayList<>());
+        for (int[] tuple : times) graph.get(tuple[0]).add(new WeightedEdge(tuple[1], tuple[2]));
+
+        PriorityQueue<State> pq = new PriorityQueue<>((a, b) -> Integer.compare(a.distance, b.distance));
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, -1);
+
+        dist[k] = 0;
+        pq.offer(new State(k, 0));
+
+        while (!pq.isEmpty()) {
+            State curr = pq.poll();
+
+            // Skip outdated entries.
+            if (curr.distance > dist[curr.node]) continue;
+
+            for (WeightedEdge edge : graph.get(curr.node)) {
+                int next = edge.dest;
+
+                if (dist[next] == -1 || dist[next] > edge.time + curr.distance) {
+                    dist[next] = edge.time + curr.distance; // found a shorter path
+                    pq.offer(new State(next, dist[next]));
+                }
+            }
+        }
+
+        int maxTime = 0;
+        for (int i = 1; i <= n; i++) {
+            if (dist[i] == -1) return -1;
+            maxTime = Math.max(maxTime, dist[i]);
+        }
+
+        return maxTime;
+    }
 
     // NOT mine - Almost working solution
     // https://leetcode.com/problems/network-delay-time/solution/
@@ -30,7 +75,7 @@ public class Solution {
     // key is source node, list - edges, int[] - int[0] weight, int[1] target node
 
     // Time complexity O(N^N), for each node we create N dfs branches
-    public int networkDelayTime(int[][] times, int N, int K) {
+    public int networkDelayTimePreviousDfs(int[][] times, int N, int K) {
         if(times == null || times.length == 0) return -1;
         HashMap<Integer, Node> graph = new HashMap<>();
         for (int i = 0; i < times.length; i++) {
