@@ -26,8 +26,7 @@ import java.util.PriorityQueue;
 
 class Solution {
 
-    // Named WeightedEdge to avoid shadowing the older implementation's Edge class.
-    record WeightedEdge(int dest, int time) {}
+    record Edge(int dest, int time) {}
     record State(int node, int distance) {} // distance to the current node state
 
     /**
@@ -59,9 +58,9 @@ class Solution {
      * Space: O(V + E)
      */
     public int networkDelayTime(int[][] times, int n, int k) {
-        List<List<WeightedEdge>> graph = new ArrayList<>();
+        List<List<Edge>> graph = new ArrayList<>();
         for (int i = 0; i < n + 1; i++) graph.add(new ArrayList<>());
-        for (int[] tuple : times) graph.get(tuple[0]).add(new WeightedEdge(tuple[1], tuple[2]));
+        for (int[] tuple : times) graph.get(tuple[0]).add(new Edge(tuple[1], tuple[2]));
 
         PriorityQueue<State> pq = new PriorityQueue<>((a, b) -> Integer.compare(a.distance, b.distance));
         int[] dist = new int[n + 1]; // shortest distance discovered so far from k to v
@@ -76,7 +75,7 @@ class Solution {
             // Skip outdated entries.
             if (curr.distance > dist[curr.node]) continue;
 
-            for (WeightedEdge edge : graph.get(curr.node)) {
+            for (Edge edge : graph.get(curr.node)) {
                 int next = edge.dest;
 
                 if (dist[next] == -1 || dist[next] > edge.time + curr.distance) {
@@ -117,7 +116,7 @@ class Solution {
             if(!graph.containsKey(sourceNode)) graph.put(sourceNode, source);
             if(!graph.containsKey(targetNode)) graph.put(targetNode, target);
 
-            source.adjacent.add(new Edge(weight, target));
+            source.adjacent.add(new LegacyEdge(weight, target));
         }
 
         if(N > graph.size()) return -1;
@@ -141,7 +140,7 @@ class Solution {
         Node curr = graph.get(K);
         nodeToTime.put(K, time);
 
-        for(Edge edge : curr.adjacent) {
+        for(LegacyEdge edge : curr.adjacent) {
             int weight = edge.weight;
             dfs(graph, edge.target.val, time + weight, nodeToTime);
         }
