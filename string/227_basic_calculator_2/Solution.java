@@ -1,10 +1,6 @@
-import java.util.LinkedList;
-import java.util.Queue;
-import java.util.Stack;
-
 /**
- https://leetcode.com/problems/basic-calculator-ii/description/
  227. Basic Calculator II
+ https://leetcode.com/problems/basic-calculator-ii/description/
 
  Implement a basic calculator to evaluate a simple expression string.
 
@@ -30,10 +26,133 @@ import java.util.Stack;
  My example:
  "3 + 2*2/4 *5 +6 -10/3/3" = 3+5+6-1=13
 * */
-public class Solution {
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.LinkedList;
+import java.util.Queue;
+import java.util.Stack;
 
-    // My solution
+class Solution {
+
+    /*
+     Process each operator and operand together, e.g. *4, -3, +5, /6.
+     A term groups numbers joined by * or /:
+     -4+6*2/4+10/2 splits into -4, +6*2/4, +10/2.
+
+     Examples: "3+2*2", "3".
+    */
     public int calculate(String s) {
+        long sum = 0;
+        long term = 0;
+        long number = 0;
+        char prevOperator = '+';
+
+        String exp = s.replace(" ", "");
+
+        for (int i = 0; i <= exp.length(); i++) {
+            char curr = i == exp.length() ? '+' : exp.charAt(i); // process the last number
+
+            if (curr <= '9' && curr >= '0') {
+                number = number * 10 + (curr - '0');
+                continue; // continue to build number
+            }
+
+            if (prevOperator == '+') {
+                sum += term;
+                term = number;
+            } else if (prevOperator == '-') {
+                sum += term;
+                term = -number;
+            } else if (prevOperator == '*') {
+                term *= number;
+            } else if (prevOperator == '/') {
+                term /= number;
+            }
+
+            number = 0;
+            prevOperator = curr;
+        }
+
+        return (int) (sum + term);
+    }
+
+    /*
+     My initial solution:
+     " 4 + 6*4/ 2 - 10 /5" = 4 + 12 - 2 = 14
+
+     Remove spaces and use stacks to track operators and numbers.
+     Evaluate * and / immediately because they have higher priority.
+     Parse the first number, then operator -> number repeatedly.
+
+     O(N) time, O(N) space.
+    */
+    public int calculate2222(String s) {
+        String exp = s.replace(" ", "");
+        if (exp.equals("")) return 0;
+
+        Deque<Long> numbers = new ArrayDeque<>();
+        Deque<Character> operands = new ArrayDeque<>();
+
+        StringBuilder numb = new StringBuilder();
+
+        // Parse first number.
+        int j = exp.charAt(0) == '-' ? 1 : 0;
+        if (exp.charAt(0) == '-') numb.append('-');
+        for (; j < exp.length(); j++) {
+            char curr = exp.charAt(j);
+            if (isOperand(curr)) break;
+            numb.append(curr);
+        }
+        numbers.addLast(Long.parseLong(numb.toString()));
+        numb = new StringBuilder();
+
+        for (int i = j; i < exp.length(); i++) {
+            operands.addLast(exp.charAt(i));
+            int k = i + 1;
+            for (; k < exp.length(); k++) {
+                char curr = exp.charAt(k);
+                if (isOperand(curr)) break;
+                numb.append(curr);
+            }
+
+            long secondNumber = Long.parseLong(numb.toString());
+            numb = new StringBuilder();
+            i = k - 1;
+
+            if (isHighPriority(operands.peekLast())) {
+                long firstNumber = numbers.removeLast();
+                char operand = operands.removeLast();
+
+                if (operand == '*') numbers.addLast(firstNumber * secondNumber);
+                else numbers.addLast(firstNumber / secondNumber);
+            } else {
+                numbers.addLast(secondNumber);
+            }
+        }
+
+        while (!operands.isEmpty()) {
+            char operand = operands.removeFirst();
+            long firstNumber = numbers.removeFirst();
+            long secondNumber = numbers.removeFirst();
+
+            if (operand == '+') numbers.addFirst(firstNumber + secondNumber);
+            else numbers.addFirst(firstNumber - secondNumber);
+        }
+
+        long res = numbers.peekLast();
+        return (int) res;
+    }
+
+    boolean isOperand(char operand) {
+        return operand == '-' || operand == '+' || operand == '*' || operand == '/';
+    }
+
+    boolean isHighPriority(char operand) {
+        return operand == '*' || operand == '/';
+    }
+
+    // Previous solution, retained for reference.
+    public int calculatePrevious(String s) {
         StringBuilder expr = new StringBuilder();
         // remove whitespaces and change - on +- for initial string
         for (int i = 0; i < s.length(); i++) {
@@ -88,7 +207,7 @@ public class Solution {
 
     // Not mine solution
     // https://leetcode.com/problems/basic-calculator-ii/discuss/63003/Share-my-java-solution
-    public int calculate2222(String s) {
+    public int calculatePreviousStack(String s) {
         Stack<Integer> operands = new Stack<>(); // stack with operands we need to add
         int currNumb = 0;
         char sign = '+';
