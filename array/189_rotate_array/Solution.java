@@ -1,6 +1,6 @@
 /**
- https://leetcode.com/problems/rotate-array/description/
  189. Rotate Array
+ https://leetcode.com/problems/rotate-array/description/
 
  Given an array, rotate the array to the right by k steps, where k is non-negative.
 
@@ -31,9 +31,23 @@
  DO NOT FORGET ABOUT
  % (modulus) or remainder
  */
-public class Solution {
-    // My solution O(N) time, O(N) space
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+class Solution {
+    // Deque-based solution: O(N) time, O(N) extra space.
     public void rotate(int[] nums, int k) {
+        Deque<Integer> deque = new ArrayDeque<>();
+        int n = nums.length;
+        if (k > n) k = k % n;
+
+        for (int i = n - 1; i > n - k - 1; i--) deque.addFirst(nums[i]);
+        for (int i = 0; i <= n - k - 1; i++) deque.addLast(nums[i]);
+        for (int i = 0; i < n; i++) nums[i] = deque.removeFirst();
+    }
+
+    // My solution O(N) time, O(N) space
+    public void rotatePrevious(int[] nums, int k) {
         int len = nums.length;
         k = (double)k/len > 1 ? k - len * (k / len) : k;
 
