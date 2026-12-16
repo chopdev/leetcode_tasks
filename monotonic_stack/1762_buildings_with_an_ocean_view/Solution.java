@@ -15,7 +15,7 @@ class Solution {
 
      O(N) time, O(N) space
     */
-    public int[] findBuildings(int[] heights) {
+    public int[] findBuildings2222(int[] heights) {
         Deque<Integer> stack = new ArrayDeque<>();
 
         for (int i = heights.length - 1; i >= 0; i--) {
@@ -26,6 +26,24 @@ class Solution {
 
         int[] res = new int[stack.size()];
         for (int i = 0; i < res.length; i++) res[i] = stack.pop();
+
+        return res;
+    }
+
+    // Maintain decreasing heights by popping candidates blocked by an equally tall or taller building.
+    public int[] findBuildings(int[] heights) {
+        Deque<Integer> stack = new ArrayDeque<>();
+
+        for (int i = 0; i < heights.length; i++) {
+            while (!stack.isEmpty() && heights[i] >= heights[stack.peek()]) {
+                stack.pop();
+            }
+
+            stack.push(i);
+        }
+
+        int[] res = new int[stack.size()];
+        for (int i = 0; i < res.length; i++) res[i] = stack.removeLast();
 
         return res;
     }
