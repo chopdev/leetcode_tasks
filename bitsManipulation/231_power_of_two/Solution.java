@@ -13,4 +13,9 @@ class Solution {
 
         return false;
     }
+
+    // Solution 2: a positive power of two has exactly one set bit.
+    public boolean isPowerOfTwo2(int n) {
+        return n > 0 && Integer.bitCount(n) == 1;
+    }
 }
